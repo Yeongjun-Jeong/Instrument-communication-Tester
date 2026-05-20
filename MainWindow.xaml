@@ -897,7 +897,7 @@
                 </Grid>
             </TabItem>
 
-            <TabItem Header=" 📷 Camera (USB) ">
+            <TabItem Header=" 📷 Euresys MultiCam (Analog) ">
                 <Grid Margin="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="420"/>
@@ -913,15 +913,14 @@
 
                         <Border Grid.Row="0" Background="#16161A" CornerRadius="6" Padding="12" Margin="0,0,0,10" Effect="{StaticResource SoftShadow}">
                             <StackPanel>
-                                <TextBlock Text="Step 1. 일반 카메라 접속 (USB/Webcam)" Foreground="#2CB67D" FontSize="13" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <TextBlock Text="Step 1. Euresys 아날로그 캡처보드 접속" Foreground="#2CB67D" FontSize="13" FontWeight="Bold" Margin="0,0,0,8"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="카메라 번호:" Foreground="#94A1B2" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBox x:Name="txtCameraIndex" Grid.Column="1" Text="0" Height="26" Margin="0,0,12,0" HorizontalContentAlignment="Center"/>
+
                                     <Button x:Name="btnCameraConnect" Grid.Column="2" Content="🔗 Connect" Click="BtnConnectCamera_Click" Width="90" Height="28" Background="#3DA9FC" BorderBrush="#094067"/>
                                 </Grid>
                             </StackPanel>
@@ -931,47 +930,25 @@
                             <StackPanel>
                                 <TextBlock Text="💡 Vision Commands" Foreground="#7F5AF0" FontWeight="Bold" Margin="0,0,0,15"/>
                                 <TextBlock Text="[실시간 영상 제어]" Foreground="#94A1B2" FontSize="11" FontWeight="Bold" Margin="0,0,0,5"/>
-                                <Button Content="▶ 실시간 영상 재생 (Free Run)" Tag="FREE_RUN" Click="BtnAddCameraCmd_Click" Style="{StaticResource CmdBtnStyle}" Background="#3DA9FC" Foreground="White" Height="30"/>
-                                <Button Content="⏹️ 영상 화면 일시정지" Tag="STOP" Click="BtnAddCameraCmd_Click" Style="{StaticResource CmdBtnStyle}" Background="#FF8906" Foreground="White" Height="30"/>
+                                <Button Content="▶ Live (Free Run)" Click="BtnCameraFreeRun_Click" Style="{StaticResource CmdBtnStyle}" Background="#3DA9FC" Foreground="White" Height="30"/>
+                                <Button Content="⏹️ Stop" Click="BtnCameraStopLive_Click" Style="{StaticResource CmdBtnStyle}" Background="#FF8906" Foreground="White" Height="30"/>
                                 <Separator Margin="0,10" Background="#242629"/>
-                                <Button Content="📸 현재 화면 사진 저장" Tag="SNAP" Click="BtnAddCameraCmd_Click" Style="{StaticResource CmdBtnStyle}" Background="#2CB67D" Foreground="White" Height="40" FontSize="14"/>
-                                <Separator Margin="0,10" Background="#242629"/>
-                                <Button Content="⬅️ 맨 아래줄 지우기" Click="BtnUndoCameraCmd_Click" Background="#E53170" Foreground="White" Style="{StaticResource CmdBtnStyle}"/>
+                                <Button Content="📸 Precision Snap" Click="BtnCameraSnap_Click" Style="{StaticResource CmdBtnStyle}" Background="#2CB67D" Foreground="White" Height="40" FontSize="14"/>
                             </StackPanel>
                         </Border>
                     </Grid>
 
                     <Grid Grid.Column="1">
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="130"/>
                         </Grid.RowDefinitions>
 
-                        <GroupBox Header="Main Sequence Editor (Vision Cmds)" Grid.Row="0" Foreground="#94A1B2" BorderBrush="#242629" Margin="0,0,0,5">
-                            <TextBox x:Name="txtCameraSequence" Height="100" VerticalContentAlignment="Top" AcceptsReturn="True" Background="#0F0F13" Foreground="#E53170" FontFamily="Consolas" FontSize="13" Padding="8"/>
-                        </GroupBox>
-
-                        <Grid Grid.Row="1" Margin="0,0,0,15">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="65"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="1" Text="주기(ms):" Foreground="#94A1B2" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBox x:Name="txtCameraSendInterval" Grid.Column="2" Text="1000" Height="28" Margin="0,0,12,0" HorizontalContentAlignment="Center"/>
-                            <Button Grid.Column="3" Content="🚀 단일 전송" Click="BtnSendCameraConfig_Click" Width="100" Height="28" Background="#E53170" Margin="0,0,8,0"/>
-                            <ToggleButton x:Name="btnCameraAutoSend" Grid.Column="4" Content="▶ 연속 전송" Click="BtnCameraAutoSend_Click" Width="100" Height="28" Background="#E53170"/>
-                        </Grid>
-
-                        <Border Grid.Row="2" Background="#0F0F13" BorderBrush="#242629" BorderThickness="1.5" CornerRadius="6" Margin="0,0,0,10" ClipToBounds="True">
+                        <Border Grid.Row="0" Background="#0F0F13" BorderBrush="#242629" BorderThickness="1.5" CornerRadius="6" Margin="0,0,0,10" ClipToBounds="True">
                             <Image x:Name="imgCameraPreview" Stretch="Uniform"/>
                         </Border>
 
-                        <Border Grid.Row="3" Background="#000000" CornerRadius="6" Padding="10">
+                        <Border Grid.Row="1" Background="#000000" CornerRadius="6" Padding="10">
                             <TextBox x:Name="txtCameraLog" VerticalContentAlignment="Top" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Background="Transparent" Foreground="#94A1B2" FontFamily="Consolas" FontSize="11" BorderThickness="0"/>
                         </Border>
                     </Grid>
