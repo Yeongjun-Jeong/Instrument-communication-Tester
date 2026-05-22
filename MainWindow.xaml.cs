@@ -121,7 +121,6 @@ namespace Instrument_communication_Tester
             else if (idx == 3) { content = $"=== [Setup Sequence] ===\r\n{txtReadOutSequence.Text}\r\n\r\n=== [Read Sequence] ===\r\n{txtReadOutReadSeq.Text}"; fileName = "APC200_Seq"; }
             else if (idx == 4) { content = $"=== [Setup Sequence] ===\r\n{txtGpibSequence.Text}\r\n\r\n=== [Read Sequence] ===\r\n{txtGpibReadSeq.Text}"; fileName = "53131A_Seq"; }
             else if (idx == 5) { content = $"=== [Setup Sequence] ===\r\n{txtDmmSequence.Text}\r\n\r\n=== [Read Sequence] ===\r\n{txtDmmReadSeq.Text}"; fileName = "Keithley2001_Seq"; }
-            else if (idx == 6) { content = $"=== [Vision Sequence] ===\r\n{txtCameraSequence.Text}"; fileName = "USB_Camera_Seq"; }
             else if (idx == 7) { content = $"=== [Vision Sequence] ===\r\n{txtBaslerSequence.Text}"; fileName = "Basler_Camera_Seq"; }
 
             if (!string.IsNullOrEmpty(content)) SaveSequenceToFile(content, fileName);
@@ -853,6 +852,8 @@ namespace Instrument_communication_Tester
         private UInt32 _mcChannel;
         private MC.CALLBACK _mcCallback;
         private bool _isAnalogConnected = false;
+        private bool _isLivePlaying = false;
+        private bool _requestAnalogSnap = false;
         private Mutex _mcMutex = new Mutex();
 
         // ✨ 아날로그 카메라 전용 로그 함수 (7번 탭 텍스트박스 연결)
@@ -876,6 +877,7 @@ namespace Instrument_communication_Tester
                     StopCamera();
                     btnCameraConnect.Content = "🔗 Connect";
                     btnCameraConnect.Background = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#3DA9FC"));
+                    Dispatcher.Invoke(() => { txtCameraStatus.Text = "Status: Disconnected"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#E53170")); });
                     return;
                 }
 
@@ -904,10 +906,12 @@ namespace Instrument_communication_Tester
                 // 따옴표를 지우고 MC. 상수를 더해줍니다.
                 MC.SetParam(_mcChannel, MC.SignalEnable + (UInt32)MC.SIG_SURFACE_FILLED, "ON");
                 MC.SetParam(_mcChannel, "ChannelState", "ACTIVE");
+                _isLivePlaying = true;
 
                 _isAnalogConnected = true;
                 btnCameraConnect.Content = "🟢 Connected";
                 btnCameraConnect.Background = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#2CB67D"));
+                Dispatcher.Invoke(() => { txtCameraStatus.Text = "Status: Live Playing ▶️"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#2CB67D")); });
 
                 LogCamera("Euresys 캡처보드(아날로그) 연결 완료!");
             }
@@ -915,6 +919,7 @@ namespace Instrument_communication_Tester
             {
                 LogCamera($"캡처보드 연결 실패: {ex.Message}");
                 _isAnalogConnected = false;
+                Dispatcher.Invoke(() => { txtCameraStatus.Text = "Status: Error"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#E53170")); });
             }
         }
 
@@ -986,13 +991,14 @@ namespace Instrument_communication_Tester
                 if (_isAnalogConnected)
                 {
                     MC.SetParam(_mcChannel, "ChannelState", "IDLE");
+                    _isLivePlaying = false;
                     // 여기서도 마찬가지로 수정합니다.
                     MC.SetParam(_mcChannel, MC.SignalEnable + (UInt32)MC.SIG_SURFACE_FILLED, "OFF");
                     MC.Delete(_mcChannel);
                     MC.CloseDriver();
                     _isAnalogConnected = false;
 
-                    Dispatcher.Invoke(() => imgCameraPreview.Source = null);
+                    Dispatcher.Invoke(() => { imgCameraPreview.Source = null; txtCameraStatus.Text = "Status: Disconnected"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#E53170")); });
                     LogCamera("캡처보드 연결이 해제되었습니다.");
                 }
             }
@@ -1005,8 +1011,17 @@ namespace Instrument_communication_Tester
             {
                 if (_isAnalogConnected)
                 {
-                    MC.SetParam(_mcChannel, "ChannelState", "ACTIVE");
-                    LogCamera("▶ 영상 재생 시작 (FREE_RUN)");
+                    if (!_isLivePlaying)
+                    {
+                        MC.SetParam(_mcChannel, "ChannelState", "ACTIVE");
+                        _isLivePlaying = true;
+                        Dispatcher.Invoke(() => { txtCameraStatus.Text = "Status: Live Playing ▶️"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#2CB67D")); });
+                        LogCamera("▶ 영상 재생 시작 (Live)");
+                    }
+                    else
+                    {
+                        LogCamera("ℹ️ 이미 실시간 재생 중입니다.");
+                    }
                 }
                 else LogCamera("⚠️ 카메라가 연결되어 있지 않습니다.");
             }
@@ -1019,8 +1034,17 @@ namespace Instrument_communication_Tester
             {
                 if (_isAnalogConnected)
                 {
-                    MC.SetParam(_mcChannel, "ChannelState", "IDLE");
-                    LogCamera("⏹️ 영상 일시정지 (STOP)");
+                    if (_isLivePlaying)
+                    {
+                        MC.SetParam(_mcChannel, "ChannelState", "IDLE");
+                        _isLivePlaying = false;
+                        Dispatcher.Invoke(() => { txtCameraStatus.Text = "Status: Idle ⏹️"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#FF8906")); });
+                        LogCamera("⏹️ 영상 일시정지 (Stop)");
+                    }
+                    else
+                    {
+                        LogCamera("ℹ️ 이미 정지 상태입니다.");
+                    }
                 }
                 else LogCamera("⚠️ 카메라가 연결되어 있지 않습니다.");
             }
@@ -1040,84 +1064,6 @@ namespace Instrument_communication_Tester
             }
             catch (Exception ex) { LogCamera($"❌ 촬영 요청 에러: {ex.Message}"); }
         }
-        private async void BtnSendCameraConfig_Click(object sender, RoutedEventArgs e)
-        {
-            string[] commands = txtCameraSequence.Text.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
-
-            if (commands.Length == 0)
-            {
-                LogCamera("⚠️ 텍스트박스에 실행할 명령어가 없습니다.");
-                return;
-            }
-
-            foreach (string cmd in commands)
-            {
-                string command = cmd.Trim();
-                if (string.IsNullOrEmpty(command)) continue;
-
-                if (command == "FREE_RUN") BtnCameraFreeRun_Click(null, null);
-                else if (command == "STOP") BtnCameraStopLive_Click(null, null);
-                else if (command == "SNAP") BtnCameraSnap_Click(null, null);
-                else LogCamera($"❓ 알 수 없는 명령어: {command}");
-
-                await Task.Delay(100);
-            }
-        }
-
-        // ==========================================
-        // ✨ UI 버튼 이벤트 (명령어 추가, 지우기, 연속 전송)
-        // ==========================================
-        private void BtnAddCameraCmd_Click(object sender, RoutedEventArgs e)
-        {
-            // ✨ btn.Content(한글) 대신 btn.Tag(영어 명령어)를 가져오도록 수정!
-            if (sender is Button btn && btn.Tag != null)
-            {
-                txtCameraSequence.AppendText(btn.Tag.ToString() + "\r\n");
-                txtCameraSequence.ScrollToEnd();
-            }
-        }
-
-        private void BtnUndoCameraCmd_Click(object sender, RoutedEventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(txtCameraSequence.Text)) return;
-            var lines = txtCameraSequence.Text.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries).ToList();
-            if (lines.Count > 0)
-            {
-                lines.RemoveAt(lines.Count - 1);
-                txtCameraSequence.Text = string.Join("\r\n", lines) + (lines.Count > 0 ? "\r\n" : "");
-                txtCameraSequence.SelectionStart = txtCameraSequence.Text.Length;
-            }
-        }
-
-        private DispatcherTimer _cameraTimer = new DispatcherTimer();
-
-        private void BtnCameraAutoSend_Click(object sender, RoutedEventArgs e)
-        {
-            _cameraTimer.Tick -= CameraTimer_Tick;
-            _cameraTimer.Tick += CameraTimer_Tick;
-
-            if (btnCameraAutoSend.IsChecked == true)
-            {
-                if (int.TryParse(txtCameraSendInterval.Text, out int interval))
-                {
-                    _cameraTimer.Interval = TimeSpan.FromMilliseconds(interval);
-                    _cameraTimer.Start();
-                    btnCameraAutoSend.Content = "⏹ 중지";
-                    LogCamera("아날로그 카메라 시퀀스 연속 전송 시작");
-                }
-            }
-            else
-            {
-                _cameraTimer.Stop();
-                btnCameraAutoSend.Content = "▶ 연속 전송";
-                LogCamera("아날로그 카메라 시퀀스 연속 전송 중지");
-            }
-        }
-
-        private void CameraTimer_Tick(object sender, EventArgs e)
-        {
-            BtnSendCameraConfig_Click(null, null);
-        }
         #endregion
 
         #region "8. Basler Camera (a2A1920) 로직"
@@ -1129,8 +1075,6 @@ namespace Instrument_communication_Tester
         private long _endHardwareTime = 0;
         private bool _requestStartSnap = false;
         private bool _requestEndSnap = false;
-
-        private bool _requestAnalogSnap = false;
 
         private void BtnConnectBasler_Click(object sender, RoutedEventArgs e)
         {
