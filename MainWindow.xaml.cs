@@ -877,6 +877,7 @@ namespace Instrument_communication_Tester
                     StopCamera();
                     btnCameraConnect.Content = "🔗 Connect";
                     btnCameraConnect.Background = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#3DA9FC"));
+                    Dispatcher.Invoke(() => { txtCameraStatus.Text = "Status: Disconnected"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#E53170")); });
                     return;
                 }
 
@@ -910,6 +911,7 @@ namespace Instrument_communication_Tester
                 _isAnalogConnected = true;
                 btnCameraConnect.Content = "🟢 Connected";
                 btnCameraConnect.Background = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#2CB67D"));
+                Dispatcher.Invoke(() => { txtCameraStatus.Text = "Status: Live Playing ▶️"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#2CB67D")); });
 
                 LogCamera("Euresys 캡처보드(아날로그) 연결 완료!");
             }
@@ -917,6 +919,7 @@ namespace Instrument_communication_Tester
             {
                 LogCamera($"캡처보드 연결 실패: {ex.Message}");
                 _isAnalogConnected = false;
+                Dispatcher.Invoke(() => { txtCameraStatus.Text = "Status: Error"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#E53170")); });
             }
         }
 
@@ -995,7 +998,7 @@ namespace Instrument_communication_Tester
                     MC.CloseDriver();
                     _isAnalogConnected = false;
 
-                    Dispatcher.Invoke(() => imgCameraPreview.Source = null);
+                    Dispatcher.Invoke(() => { imgCameraPreview.Source = null; txtCameraStatus.Text = "Status: Disconnected"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#E53170")); });
                     LogCamera("캡처보드 연결이 해제되었습니다.");
                 }
             }
@@ -1012,6 +1015,7 @@ namespace Instrument_communication_Tester
                     {
                         MC.SetParam(_mcChannel, "ChannelState", "ACTIVE");
                         _isLivePlaying = true;
+                        Dispatcher.Invoke(() => { txtCameraStatus.Text = "Status: Live Playing ▶️"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#2CB67D")); });
                         LogCamera("▶ 영상 재생 시작 (Live)");
                     }
                     else
@@ -1034,6 +1038,7 @@ namespace Instrument_communication_Tester
                     {
                         MC.SetParam(_mcChannel, "ChannelState", "IDLE");
                         _isLivePlaying = false;
+                        Dispatcher.Invoke(() => { txtCameraStatus.Text = "Status: Idle ⏹️"; txtCameraStatus.Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#FF8906")); });
                         LogCamera("⏹️ 영상 일시정지 (Stop)");
                     }
                     else

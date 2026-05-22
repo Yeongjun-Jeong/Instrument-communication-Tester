@@ -929,12 +929,17 @@
 
                         <Border Grid.Row="1" Background="#1C1C21" CornerRadius="6" Padding="15" Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="💡 Vision Commands" Foreground="#7F5AF0" FontWeight="Bold" Margin="0,0,0,15"/>
+                                <TextBlock Text="💡 Vision Controls" Foreground="#7F5AF0" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBlock x:Name="txtCameraStatus" Text="Status: Disconnected" Foreground="#E53170" FontWeight="Bold" Margin="0,0,0,15"/>
+
                                 <TextBlock Text="[실시간 영상 제어]" Foreground="#94A1B2" FontSize="11" FontWeight="Bold" Margin="0,0,0,5"/>
-                                <Button Content="▶ 실시간 영상 재생 (Live)" Click="BtnCameraFreeRun_Click" Style="{StaticResource CmdBtnStyle}" Background="#3DA9FC" Foreground="White" Height="30"/>
-                                <Button Content="⏹️ 영상 화면 일시정지 (Stop)" Click="BtnCameraStopLive_Click" Style="{StaticResource CmdBtnStyle}" Background="#FF8906" Foreground="White" Height="30"/>
+                                <UniformGrid Columns="2" Rows="1" Height="35">
+                                    <Button Content="▶ 실시간 재생 (Live)" Click="BtnCameraFreeRun_Click" Style="{StaticResource CmdBtnStyle}" Background="#3DA9FC" Foreground="White" Margin="0,0,5,0"/>
+                                    <Button Content="⏹️ 일시정지 (Stop)" Click="BtnCameraStopLive_Click" Style="{StaticResource CmdBtnStyle}" Background="#FF8906" Foreground="White" Margin="5,0,0,0"/>
+                                </UniformGrid>
+
                                 <Separator Margin="0,10" Background="#242629"/>
-                                <Button Content="📸 정밀 캡처 (Snap)" Click="BtnCameraSnap_Click" Style="{StaticResource CmdBtnStyle}" Background="#2CB67D" Foreground="White" Height="40" FontSize="14"/>
+                                <Button Content="📸 정밀 캡처 (Snap)" Click="BtnCameraSnap_Click" Style="{StaticResource CmdBtnStyle}" Background="#2CB67D" Foreground="White" Height="50" FontSize="16" FontWeight="Black"/>
                             </StackPanel>
                         </Border>
                     </Grid>
